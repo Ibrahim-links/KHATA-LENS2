@@ -8,6 +8,7 @@
     }
   },
   "rewrites": [
+        { "source": "/api/(.*)", "destination": "/api" },
     {
       "source": "/((?!api/|assets/|src/|manifest\\.webmanifest|sw\\.js|workbox-.*|registerSW\\.js|favicon\\.ico|icon\\.svg|apple-touch-icon\\.png|pwa-.*\\.png).*)",
       "destination": "/index.html"
