@@ -257,19 +257,20 @@ export function ScanNotebookView({
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
+    const isImageExt = /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name);
+    if (file.type && !file.type.startsWith("image/") && !isImageExt) {
       onToast("error", "Please select a valid image file (JPG, PNG, WEBP).");
       return;
     }
+
+    const inferredMime =
+      file.type && file.type.startsWith("image/") ? file.type : "image/jpeg";
 
     const reader = new FileReader();
     reader.onload = async () => {
       const result = typeof reader.result === "string" ? reader.result : "";
       if (result) {
-        const optimized = await optimizeImageForUpload(
-          result,
-          file.type || "image/jpeg"
-        );
+        const optimized = await optimizeImageForUpload(result, inferredMime);
         runGeminiScan(optimized.dataUrl, optimized.mimeType, result);
       }
     };

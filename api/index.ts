@@ -1,14 +1,35 @@
-import "dotenv/config";
+import dotenv from "dotenv";
 import express from "express";
 import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
 
+dotenv.config({ path: ".env.local" });
+dotenv.config();
+
 const MODEL_FLASH = "gemini-4-hydrogen";
 
+function resolveGeminiApiKey(): string | null {
+  const candidates = [
+    process.env.GEMINI_API_KEY,
+    process.env.GOOGLE_API_KEY,
+    process.env.GOOGLE_GENERATIVE_AI_API_KEY,
+  ];
+  for (const raw of candidates) {
+    if (!raw) continue;
+    const cleaned = raw.trim().replace(/^["']|["']$/g, "");
+    if (cleaned && cleaned !== "MY_GEMINI_API_KEY") {
+      return cleaned;
+    }
+  }
+  return null;
+}
+
 function getGeminiClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = resolveGeminiApiKey();
   if (!apiKey) {
     throw Object.assign(
-      new Error("Gemini API key is not configured on the server."),
+      new Error(
+        "Gemini API key is not configured on the server. Set GEMINI_API_KEY in AI Studio (Settings > Secrets) or in your deployment Environment Variables (e.g., Vercel) and redeploy."
+      ),
       { statusCode: 500 }
     );
   }
@@ -60,7 +81,7 @@ function mapGeminiError(err: unknown): { status: number; message: string } {
     return {
       status: 403,
       message:
-        "Gemini API key was rejected or is missing. Please check environment secrets.",
+        "Gemini API key was rejected or is missing. Please check Settings > Secrets or your deployment environment variables.",
     };
   }
   if (status === 429 || rawMessage.includes("RESOURCE_EXHAUSTED")) {
@@ -81,7 +102,7 @@ export function createApiApp(): express.Express {
   app.use(express.json({ limit: "15mb" }));
 
   app.get("/api/health", (_req, res) => {
-    res.json({ ok: true, hasApiKey: Boolean(process.env.GEMINI_API_KEY) });
+    res.json({ ok: true, hasApiKey: Boolean(resolveGeminiApiKey()) });
   });
 
   // 1. Scan handwritten khata notebook page
@@ -104,6 +125,7 @@ export function createApiApp(): express.Express {
         "image/png",
         "image/webp",
         "image/heic",
+        "image/heif",
       ]);
       const normalizedMime = (mimeType || "image/jpeg").toLowerCase();
       if (!allowedMimeTypes.has(normalizedMime)) {
