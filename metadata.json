@@ -1,0 +1,11 @@
+{
+  "name": "KhataLens",
+  "description": "Point your phone at the old notebook. Get a digital business back. AI-powered udhaar ledger, math auditor, and WhatsApp payment reminders for Pakistani shopkeepers.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
